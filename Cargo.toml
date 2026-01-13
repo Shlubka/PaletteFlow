@@ -1,0 +1,17 @@
+[package]
+name = "PaletteFlow"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.5.53", features = ["color", "derive"] }
+colored = "3.0.0"
+dirs = "6.0.0"
+image = "0.25.9"
+material-color-utilities-rs = { version = "0.2.1", features = ["serde"] }
+md5 = "0.8.0"
+proptest = "1.9.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.148"
+tempfile = "3.24.0"
+toml = "0.9.10"
