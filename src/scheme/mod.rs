@@ -8,10 +8,10 @@ pub mod types;
 pub mod utils;
 
 // Re-exports
-pub use color::ColorPair;
-pub use palette::Palette;
-pub use scheme::{Scheme, SchemeBuilder};
-pub use scheme_color::{ErrorColor, SchemeColor, SchemeColorBuilder};
-pub use surface_color::{SurfaceColor, SurfaceColorBuilder};
+// pub use color::ColorPair;
+// pub use palette::Palette;
+pub use scheme::Scheme;
+// pub use scheme_color::{ErrorColor, SchemeColor, SchemeColorBuilder};
+// pub use surface_color::{SurfaceColor, SurfaceColorBuilder};
 pub use types::Variant;
-pub use utils::tone_with_contrast;
+// pub use utils::tone_with_contrast;

@@ -21,27 +21,6 @@ fn default_end_var() -> String {
     "}}".to_string()
 }
 
-impl Config {
-    pub fn print_config(&self) {
-        println!(
-            "Глобальный синтаксис переменных: {}name{}",
-            &self.global_start_template_var, &self.global_end_template_var
-        );
-        for (name, template) in &self.template {
-            println!("=== {} ===", name);
-            println!("  Template: {:?}", template.template_path);
-            println!("  Config: {:?}", template.config_path);
-
-            if let Some((cmd, args)) = template.get_command_after() {
-                println!("  After: {} {:?}", cmd, args);
-            }
-            if let Some((cmd, args)) = template.get_command_before() {
-                println!("  Before: {} {:?}", cmd, args);
-            }
-        }
-    }
-}
-
 #[derive(Debug, Deserialize)]
 pub struct TemplateConfig {
     //#[serde(default = "default_start_var")]

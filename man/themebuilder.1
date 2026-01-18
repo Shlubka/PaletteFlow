@@ -1,228 +1,193 @@
-.TH THEMEBUILDER 1 "2026-01-06" "Версия 0.1.0" "Генератор цветовых схем"
-.SH ИМЯ
-themebuilder \- утилита для анализа изображений, генерации цветовых схем и обработки шаблонов
-.SH СИНТАКСИС
-.B themebuilder
-.RI [ ОПЦИИ ]
-.SH ОПИСАНИЕ
-Программа
-.B themebuilder
-анализирует предоставленное изображение, извлекает доминирующие цвета, строит гармоничную цветовую схему в соответствии с выбранным вариантом (TonalSpot, Monochrome и др.), а затем применяет эту схему к конфигурационным шаблонам.
-.PP
-Основной рабочий процесс:
-.RS
-.IP 1. 4
-Загрузка изображения и вычисление его MD5-хэша для кэширования
-.IP 2. 4
-Анализ пикселей и определение доминирующих цветов в пространстве HCT
-.IP 3. 4
-Генерация полной цветовой схемы (primary, secondary, tertiary, error)
-.IP 4. 4
-Обработка шаблонов с подстановкой цветовых переменных
-.IP 5. 4
-Выполнение пред- и пост-обработочных команд (при наличии)
-.RE
-.SH ОПЦИИ
-В текущей версии программа не принимает аргументов командной строки. Вся конфигурация осуществляется через файл
-.B config.toml
-и параметры изображения.
-.SH КОНФИГУРАЦИЯ
-Программа использует файл конфигурации
-.B config.toml
-в формате TOML. Файл должен находиться в текущей рабочей директории.
-.PP
-Структура конфигурационного файла:
-.TP
-.B global_start_template_var
-Глобальный начальный разделитель переменных в шаблонах (по умолчанию: "{{")
-.TP
-.B global_end_template_var
-Глобальный конечный разделитель переменных в шаблонах (по умолчанию: "}}")
-.TP
-.B template
-Словарь шаблонов для обработки
-.RS
-.TP
-.B template_path
-Путь к файлу шаблона
-.TP
-.B config_path
-Путь для сохранения обработанного файла
-.TP
-.B command_before
-Команда для выполнения перед обработкой шаблона (опционально)
-.TP
-.B command_after
-Команда для выполнения после обработки шаблона (опционально)
-.TP
-.B local_start_template_var
-Локальный начальный разделитель переменных для конкретного шаблона (опционально)
-.TP
-.B local_end_template_var
-Локальный конечный разделитель переменных для конкретного шаблона (опционально)
-.RE
-.SH ПЕРЕМЕННЫЕ ЦВЕТОВОЙ СХЕМЫ
-Программа генерирует следующие переменные для подстановки в шаблоны:
-.PP
-Основные цвета:
-.TP
-.B primary
-Основной цвет (например, "#3A7BFF")
-.TP
-.B onPrimary
-Текст поверх основного цвета
-.TP
-.B primaryContainer
-Контейнер основного цвета
-.TP
-.B onPrimaryContainer
-Текст поверх контейнера основного цвета
-.PP
-Аналогичные наборы для
-.BR secondary ,
-.BR tertiary ,
-.BR error .
-.PP
-Палитры тонов:
-.TP
-.B primary0, primary5, ..., primary95
-Оттенки основного цвета с шагом 5 тонов
-.TP
-.B secondary0, secondary5, ..., secondary95
-Оттенки вторичного цвета
-.TP
-.B tertiary0, tertiary5, ..., tertiary95
-Оттенки третичного цвета
-.PP
-Дополнительные:
-.TP
-.B scrim
-Затемняющий слой
-.TP
-.B shadow
-Цвет тени
-.SH КЭШИРОВАНИЕ
-Программа кэширует результаты анализа изображений в директории
-.B ~/.cache/themebuilder/<md5_хэш_изображения>/
-.PP
-Если директория с соответствующим MD5-хэшем уже существует, программа пропускает этап анализа изображения и использует кэшированные данные.
-.SH ФАЙЛЫ
-.TP
-.B ./config.toml
-Основной файл конфигурации
-.TP
-.B ~/.cache/themebuilder/
-Директория для кэширования результатов анализа изображений
-.TP
-.B spooky_spill.jpg
-Изображение по умолчанию для анализа (должно находиться в текущей директории)
-.SH ПРИМЕРЫ
-.B Основное использование:
-.PP
-.RS
-.nf
-1. Создайте файл config.toml:
-   global_start_template_var = "{{"
-   global_end_template_var = "}}"
-   
-   [template.alacritty]
-   template_path = "alacritty.template.yml"
-   config_path = "~/.config/alacritty/alacritty.yml"
-   command_after = ["killall", "-USR1", "alacritty"]
+.TH THEMEBUILDER 1 "March 2025" "themebuilder 1.0.0" "User Commands"
 
-2. Поместите изображение spooky_spill.jpg в текущую директорию
+.SH NAME
+themebuilder \- generate color schemes from images and apply to configuration templates
 
-3. Запустите программу:
-   $ themebuilder
-.fi
-.RE
-.PP
-.B Пример шаблона alacritty.template.yml:
-.PP
+.SH SYNOPSIS
+.B themebuilder
+[\fIOPTIONS\fR]
+\fICOMMAND\fR [\fIARGS\fR]
+
+.SH DESCRIPTION
+.B themebuilder
+is a Rust tool for automatically generating Material Design 3 color schemes from images
+(wallpapers, artwork, etc.) and applying them to configuration file templates.
+It analyzes image colors, creates harmonious palettes, and replaces color variables
+in template files, enabling automatic theming of applications based on images.
+
+The tool supports image and GIF formats, multiple color scheme variants,
+contrast adjustment, template processing, and caching for performance.
+
+.SH COMMANDS
+.TP
+\fBimg\fR \fIPATH\fR
+Process a static image (JPEG, PNG, WebP, etc.) at the given path.
+
+.TP
+\fBgif\fR \fIPATH\fR
+Process the first frame of a GIF animation at the given path.
+
+.SH OPTIONS
+.TP
+\fB\-c\fR, \fB\-\-config\fR \fIPATH\fR
+Specify a custom configuration file path. Defaults to \fI~/.config/config.toml\fR.
+
+.TP
+\fB\-\-contrast\-lvl\fR \fIVALUE\fR
+Set contrast level from \-1.0 (lowest) to 1.0 (highest). Default is 0.0 (normal).
+
+.TP
+\fB\-p\fR, \fB\-\-print\fR
+Print the generated color scheme to stdout with colored output instead of processing templates.
+
+.TP
+\fB\-u\fR, \fB\-\-update\fR
+Force update of cached color scheme for the image (ignore existing cache).
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help information and exit.
+
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version information and exit.
+
+.SH COLOR SCHEME VARIANTS
+The program supports six color scheme variants (selected via configuration):
+.TP
+\fBTonalSpot\fR (default)
+Single hue with tonal variations and a secondary accent color.
+.TP
+\fBMonochrome\fR
+Black, white, and gray colors only.
+.TP
+\fBNeutral\fR
+Low-chroma colors with subtle hue variations.
+.TP
+\fBVibrant\fR
+High-chroma, saturated colors.
+.TP
+\fBContent\fR
+Optimized for readability and content presentation.
+.TP
+\fBFidelity\fR
+Maintains original image colors as much as possible.
+
+.SH FILES
+.TP
+\fI~/.config/config.toml\fR
+Default configuration file containing template definitions and global settings.
+
+.TP
+\fI~/.cache/themebuilder/<MD5_HASH>/scheme.json\fR
+Cached color schemes stored by image MD5 hash for fast reuse.
+
+.TP
+\fI~/.config/themebuilder/templates/\fR
+Recommended directory for template files.
+
+.SH TEMPLATE SYNTAX
+Template files use variable substitution with configurable delimiters. Default delimiters are \fB{{\fR and \fB}}\fR.
+
+Example template variables:
 .RS
+\fB{{primary}}\fR    - Primary color hex value
+\fB{{onPrimary}}\fR  - Text color on primary
+\fB{{surface}}\fR    - Surface background color
+\fB{{neutral1 50}}\fR - Neutral palette tone 50
+.RE
+
+.SH EXAMPLES
+.TP
+Generate a theme from wallpaper and process templates:
+.B themebuilder img ~/Pictures/wallpaper.jpg
+
+.TP
+Preview color scheme without processing templates:
+.B themebuilder img wallpaper.png --print
+
+.TP
+Process GIF and force cache update:
+.B themebuilder gif animation.gif --update
+
+.TP
+Use custom config and higher contrast:
+.B themebuilder img image.jpg --config ~/myconfig.toml --contrast-lvl 0.7
+
+.TP
+See top dominant colors from image:
+.B themebuilder img photo.jpg --print
+
+.SH CONFIGURATION EXAMPLE
 .nf
-colors:
-  primary:
-    background: '{{primary}}'
-    foreground: '{{onPrimary}}'
-  cursor:
-    cursor: '{{secondary}}'
+# ~/.config/config.toml
+global_start_template_var = "{{"
+global_end_template_var = "}}"
+
+[[template]]
+name = "alacritty"
+template_path = "~/.config/themebuilder/templates/alacritty.yml"
+config_path = "~/.config/alacritty/colors.yml"
+local_start_template_var = "${{"
+local_end_template_var = "}}"
+before = ["alacritty", "--reload"]
 .fi
-.RE
-.SH ВАРИАНТЫ ЦВЕТОВЫХ СХЕМ
-Программа поддерживает следующие варианты цветовых схем:
+
+.SH CACHING BEHAVIOR
+.B themebuilder
+uses MD5-based caching to avoid reprocessing unchanged images:
+.IP \[bu] 2
+First run: processes image, creates cache in \fI~/.cache/themebuilder/<hash>/scheme.json\fR
+.IP \[bu] 2
+Subsequent runs with same image: uses cached scheme unless \fB--update\fR is specified
+.IP \[bu] 2
+Cache is shared across different variant/contrast settings for same image
+
+.SH EXIT STATUS
 .TP
-.B TonalSpot
-Самый популярный вариант (по умолчанию)
+\fB0\fR
+Success
 .TP
-.B Monochrome
-Черно-белая схема
+\fB1\fR
+Runtime error (file not found, invalid image, etc.)
 .TP
-.B Neutral
-Нейтральная цветовая схема
+\fB2\fR
+Configuration error
 .TP
-.B Vibrant
-Яркая, насыщенная схема
+\fB130\fR
+Interrupted by user (SIGINT)
+
+.SH ENVIRONMENT
 .TP
-.B Content
-Оптимизирована для контента
+\fBXDG_CONFIG_HOME\fR
+If set, config directory is \fI$XDG_CONFIG_HOME/config.toml\fR instead of \fI~/.config/config.toml\fR.
 .TP
-.B Fidelity
-Максимально точная передача исходных цветов
-.SH АЛГОРИТМ АНАЛИЗА ЦВЕТОВ
-Программа использует расширенный алгоритм анализа:
-.RS
-.IP • 4
-Конвертация изображения в пространство HCT (Hue-Chroma-Tone)
-.IP • 4
-Квантование цветов по 20 тонам, 60 оттенкам и 15 уровням насыщенности
-.IP • 4
-Учет весов цветов на основе насыщенности, тона и частоты встречаемости
-.IP • 5
-Цвета с тоном 45-70 получают максимальный приоритет
-.IP • 5
-Очень темные (<20) и очень светлые (>85) тона получают штраф
-.RE
-.SH ЗАВИСИМОСТИ
-Программа требует следующих компонентов:
-.TP
-.B Rust
-Язык программирования и инструменты сборки
-.TP
-.B Cargo
-Менеджер пакетов и системы сборки Rust
-.TP
-.B Системные библиотеки
-Для обработки изображений (libpng, libjpeg и др.)
-.SH ЗАМЕЧАНИЯ ПО РАЗРАБОТКЕ
-Программа находится в активной разработке. Основные модули:
-.TP
-.B main.rs
-Точка входа, анализ изображений, управление кэшем
-.TP
-.B config.rs
-Загрузка и валидация конфигурации
-.TP
-.B scheme.rs
-Генерация цветовых схем, варианты, построение палитр
-.TP
-.B processor.rs
-Обработка шаблонов, подстановка переменных
-.SH СМОТРИ ТАКЖЕ
-.BR cargo (1),
-.BR rustc (1),
-.BR toml (5)
-.SH АВТОР
-Автор программы и данной справочной страницы.
-.SH ОШИБКИ
-Известные проблемы и ограничения:
-.RS
-.IP • 4
-Поддерживается только формат изображений, совместимых с библиотекой image
-.IP • 4
-Кэширование не учитывает изменения параметров схемы
-.IP • 4
-Ограниченная валидация конфигурационного файла
-.RE
-.PP
-Об ошибках сообщайте через систему отслеживания проблем проекта.
+\fBXDG_CACHE_HOME\fR
+If set, cache directory is \fI$XDG_CACHE_HOME/themebuilder\fR instead of \fI~/.cache/themebuilder\fR.
+
+.SH BUGS
+Report bugs at: \fBhttps://github.com/yourusername/themebuilder/issues\fR
+
+Known limitations:
+.IP \[bu] 2
+GIF processing only uses first frame
+.IP \[bu] 2
+Very large images may cause high memory usage
+.IP \[bu] 2
+Limited to sRGB color space interpretation
+
+.SH SEE ALSO
+.BR alacritty (1),
+.BR kitty (1),
+.BR sway (1),
+Material Design 3 color system documentation
+
+.SH AUTHORS
+Developed by the themebuilder contributors.
+Source code and issue tracker at: \fBhttps://github.com/yourusername/themebuilder\fR
+
+.SH COPYRIGHT
+Copyright \[co] 2025 themebuilder contributors.
+MIT License.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
