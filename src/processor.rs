@@ -83,7 +83,7 @@ impl TemplateProcessor {
         let global_end = self.config.global_end_template_var.clone();
 
         // Process each template defined in the configuration
-        for (_, template) in &self.config.template {
+        for template in self.config.template.values() {
             // Use template-specific delimiters or fall back to global ones
             let start_var = template
                 .local_start_template_var

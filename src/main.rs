@@ -204,9 +204,9 @@ fn build_polka(pixels: &[Hct]) -> Polka {
 }
 
 /// Builds a color scheme based on the Polka histogram
-fn build_scheme(polka: &Polka, contrast: f64) -> Result<Scheme, Box<dyn Error>> {
+fn build_scheme(polka: &Polka, contrast: f64, dark: bool) -> Result<Scheme, Box<dyn Error>> {
     Scheme::builder()
-        .set_dark(true) // Use dark theme
+        .set_dark(dark) // Use dark theme
         .set_seed_color(polka.to_vec(), polka.pixels) // Set base colors from histogram
         .set_variant(scheme::Variant::TonalSpot) // Use TonalSpot variant
         .set_contrast_level(contrast)? // Set contrast level
@@ -220,7 +220,11 @@ fn process(args: Arguments, config: Config) -> Result<String, Box<dyn Error>> {
     // Build histogram
     let polka = build_polka(&pixels);
     // Build color scheme
-    let scheme = build_scheme(&polka, args.contrast_lvl.unwrap_or(1.0))?;
+    let scheme = build_scheme(
+        &polka,
+        args.contrast_lvl.unwrap_or(1.0),
+        args.dark.unwrap_or(true),
+    )?;
 
     // If --print flag is set, output information
     if args.print {

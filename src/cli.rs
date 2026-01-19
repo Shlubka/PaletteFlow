@@ -13,9 +13,9 @@ pub struct Arguments {
     /// Set contrast level from -1.0 to 1.0 [default: 0.0]
     pub contrast_lvl: Option<f64>,
 
-    #[arg(short, long, global = true, default_value_t = true)]
+    #[arg(short, long, global = true)]
     /// Use dark theme (true) or light theme (false) [default: true]
-    pub dark: bool,
+    pub dark: Option<bool>,
 
     #[arg(short, long, value_name = "FILE")]
     /// Custom path to config file [default: ~/.config/themebuilder/config.toml]
@@ -64,7 +64,7 @@ mod tests {
         assert!(args.config.is_none());
         assert!(!args.update);
         assert!(!args.print);
-        assert!(args.dark);
+        assert!(args.dark.unwrap_or(true));
         assert_eq!(args.variant, "tonalspot");
     }
 

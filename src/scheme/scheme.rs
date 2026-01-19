@@ -97,15 +97,15 @@ impl Scheme {
         // Palette colors (every 5 tones from 0 to 95)
         for i in (0..100).step_by(5) {
             hash.insert(
-                format!("primary {i}"),
+                format!("primary{i}"),
                 self.primary_pallet.get_hex_from_tone(i),
             );
             hash.insert(
-                format!("secondary {i}"),
+                format!("secondary{i}"),
                 self.secondary_pallet.get_hex_from_tone(i),
             );
             hash.insert(
-                format!("tertiary {i}"),
+                format!("tertiary{i}"),
                 self.tertiary_pallet.get_hex_from_tone(i),
             );
             hash.insert(format!("neutral1 {i}"), self.neutral1.get_hex_from_tone(i));
@@ -140,6 +140,7 @@ impl Scheme {
     }
 
     /// Creates a formatted, colored string representation of the color scheme
+    /// Creates a formatted, colored string representation of the color scheme
     pub fn to_pretty_string(&self) -> String {
         let hash = self.to_hashmap_hex();
         let mut output = String::new();
@@ -155,7 +156,16 @@ impl Scheme {
             let colored_value = if let Some(hex) = value {
                 if hex.len() >= 6 {
                     match parse_hex_color(hex) {
-                        Ok((r, g, b)) => value_str.on_truecolor(r, g, b).black().to_string(),
+                        Ok((r, g, b)) => {
+                            // Use white or black text depending on color brightness
+                            let brightness =
+                                (r as f32 * 0.299 + g as f32 * 0.587 + b as f32 * 0.114) / 255.0;
+                            if brightness > 0.5 {
+                                value_str.on_truecolor(r, g, b).black().to_string()
+                            } else {
+                                value_str.on_truecolor(r, g, b).white().to_string()
+                            }
+                        }
                         Err(_) => value_str.normal().to_string(),
                     }
                 } else {
@@ -169,13 +179,40 @@ impl Scheme {
         }
 
         // Helper to parse hex color string into RGB components
-        fn parse_hex_color(hex: &str) -> Result<(u8, u8, u8), std::num::ParseIntError> {
+        fn parse_hex_color(hex: &str) -> Result<(u8, u8, u8), Box<dyn std::error::Error>> {
             let hex = hex.trim_start_matches('#');
+            if hex.len() < 6 {
+                return Err("wrong hex format".into());
+            }
             let r = u8::from_str_radix(&hex[0..2], 16)?;
             let g = u8::from_str_radix(&hex[2..4], 16)?;
             let b = u8::from_str_radix(&hex[4..6], 16)?;
             Ok((r, g, b))
         }
+
+        // Header with scheme info
+        output.push_str(&format!(
+            "{}: {}\n",
+            "Color Scheme".cyan().bold().underline(),
+            self.variant
+        ));
+        output.push_str(&format!(
+            "{}: {}\n",
+            "Mode".cyan().bold(),
+            if self.is_dark { "Dark" } else { "Light" }
+        ));
+        output.push_str(&format!(
+            "{}: {:.2}\n",
+            "Contrast".cyan().bold(),
+            self.contrast_level
+        ));
+        output.push_str(&format!(
+            "{}: #{:02x}{:02x}{:02x}\n\n",
+            "Seed Color".cyan().bold(),
+            self.seed_color[0],
+            self.seed_color[1],
+            self.seed_color[2]
+        ));
 
         // Primary section
         output.push_str(&format!(
@@ -194,9 +231,214 @@ impl Scheme {
             &hash["onPrimaryContainer"],
             Color::Green,
         ));
+        output.push('\n');
 
-        // Add other sections similarly...
-        // (The rest of the formatting remains similar)
+        // Secondary section
+        output.push_str(&format!(
+            "{}\n",
+            "Secondary Colors:".blue().bold().underline()
+        ));
+        output.push_str(&format_entry("secondary", &hash["secondary"], Color::Blue));
+        output.push_str(&format_entry(
+            "onSecondary",
+            &hash["onSecondary"],
+            Color::Blue,
+        ));
+        output.push_str(&format_entry(
+            "secondaryContainer",
+            &hash["secondaryContainer"],
+            Color::Blue,
+        ));
+        output.push_str(&format_entry(
+            "onSecondaryContainer",
+            &hash["onSecondaryContainer"],
+            Color::Blue,
+        ));
+        output.push('\n');
+
+        // Tertiary section
+        output.push_str(&format!(
+            "{}\n",
+            "Tertiary Colors:".magenta().bold().underline()
+        ));
+        output.push_str(&format_entry("tertiary", &hash["tertiary"], Color::Magenta));
+        output.push_str(&format_entry(
+            "onTertiary",
+            &hash["onTertiary"],
+            Color::Magenta,
+        ));
+        output.push_str(&format_entry(
+            "tertiaryContainer",
+            &hash["tertiaryContainer"],
+            Color::Magenta,
+        ));
+        output.push_str(&format_entry(
+            "onTertiaryContainer",
+            &hash["onTertiaryContainer"],
+            Color::Magenta,
+        ));
+        output.push('\n');
+
+        // Error section
+        output.push_str(&format!("{}\n", "Error Colors:".red().bold().underline()));
+        output.push_str(&format_entry("error", &hash["error"], Color::Red));
+        output.push_str(&format_entry("onError", &hash["onError"], Color::Red));
+        output.push_str(&format_entry(
+            "errorContainer",
+            &hash["errorContainer"],
+            Color::Red,
+        ));
+        output.push_str(&format_entry(
+            "onErrorContainer",
+            &hash["onErrorContainer"],
+            Color::Red,
+        ));
+        output.push('\n');
+
+        // Surface section
+        output.push_str(&format!(
+            "{}\n",
+            "Surface Colors:".yellow().bold().underline()
+        ));
+        output.push_str(&format_entry("surface", &hash["surface"], Color::Yellow));
+        output.push_str(&format_entry(
+            "onSurface",
+            &hash["onSurface"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceDim",
+            &hash["surfaceDim"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceBright",
+            &hash["surfaceBright"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceContainerLowest",
+            &hash["surfaceContainerLowest"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceContainerLow",
+            &hash["surfaceContainerLow"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceContainer",
+            &hash["surfaceContainer"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceContainerHigh",
+            &hash["surfaceContainerHigh"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry(
+            "surfaceContainerHighest",
+            &hash["surfaceContainerHighest"],
+            Color::Yellow,
+        ));
+        output.push_str(&format_entry("outline", &hash["outline"], Color::Yellow));
+        output.push_str(&format_entry(
+            "outlineVariant",
+            &hash["outlineVariant"],
+            Color::Yellow,
+        ));
+        output.push('\n');
+
+        // Inverse section
+        output.push_str(&format!(
+            "{}\n",
+            "Inverse Colors:".cyan().bold().underline()
+        ));
+        output.push_str(&format_entry(
+            "inverseSurface",
+            &hash["inverseSurface"],
+            Color::Cyan,
+        ));
+        output.push_str(&format_entry(
+            "inverseOnSurface",
+            &hash["inverseOnSurface"],
+            Color::Cyan,
+        ));
+        output.push_str(&format_entry(
+            "inversePrimary",
+            &hash["inversePrimary"],
+            Color::Cyan,
+        ));
+        output.push('\n');
+
+        // Scrim & Shadow section
+        output.push_str(&format!(
+            "{}\n",
+            "Scrim & Shadow Colors:".white().bold().underline()
+        ));
+        output.push_str(&format_entry("scrim", &hash["scrim"], Color::White));
+        output.push_str(&format_entry("shadow", &hash["shadow"], Color::White));
+        output.push('\n');
+
+        // Palette sections (every 10 tones for better readability)
+        output.push_str(&format!(
+            "{}\n",
+            "Primary Palette:".green().bold().underline()
+        ));
+        for i in (0..100).step_by(10) {
+            let key = format!("primary {}", i);
+            if let Some(value) = hash.get(&key) {
+                output.push_str(&format_entry(&key, value, Color::Green));
+            }
+        }
+        output.push('\n');
+
+        output.push_str(&format!(
+            "{}\n",
+            "Secondary Palette:".blue().bold().underline()
+        ));
+        for i in (0..100).step_by(10) {
+            let key = format!("secondary {}", i);
+            if let Some(value) = hash.get(&key) {
+                output.push_str(&format_entry(&key, value, Color::Blue));
+            }
+        }
+        output.push('\n');
+
+        output.push_str(&format!(
+            "{}\n",
+            "Tertiary Palette:".magenta().bold().underline()
+        ));
+        for i in (0..100).step_by(10) {
+            let key = format!("tertiary {}", i);
+            if let Some(value) = hash.get(&key) {
+                output.push_str(&format_entry(&key, value, Color::Magenta));
+            }
+        }
+        output.push('\n');
+
+        output.push_str(&format!(
+            "{}\n",
+            "Neutral 1 Palette:".white().bold().underline()
+        ));
+        for i in (0..100).step_by(10) {
+            let key = format!("neutral1 {}", i);
+            if let Some(value) = hash.get(&key) {
+                output.push_str(&format_entry(&key, value, Color::White));
+            }
+        }
+        output.push('\n');
+
+        output.push_str(&format!(
+            "{}\n",
+            "Neutral 2 Palette:".white().bold().underline()
+        ));
+        for i in (0..100).step_by(10) {
+            let key = format!("neutral2 {}", i);
+            if let Some(value) = hash.get(&key) {
+                output.push_str(&format_entry(&key, value, Color::White));
+            }
+        }
 
         output
     }
