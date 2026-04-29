@@ -1,0 +1,96 @@
+# ~/.config/alacritty/alacritty.toml.template
+[env]
+TERM = "alacritty"
+
+[window]
+title = "Alacritty"
+dynamic_title = true
+decorations = "Full"
+startup_mode = "Windowed"
+dimensions = { columns = 100, lines = 28 }
+
+[scrolling]
+history = 10000
+multiplier = 2
+
+[font]
+normal = { family = "CaskaydiaMono Nerd Font Mono", style = "Regular" }
+size = 11
+builtin_box_drawing = true
+
+[cursor]
+style = { shape = "Block", blinking = "On" }
+unfocused_hollow = true
+blink_interval = 750
+thickness = 0.15
+
+[colors]
+# Фон/текст — нейтральная палитра, ближе к Catppuccin base/text
+primary = { background = "#B7C4FF", foreground = "#C6C5D0" }
+
+# Курсор: «блок» розовым акцентом на фоне
+cursor = { text = "#1A1B23", cursor = "#EDB5E1" }
+
+# Выделение — тёмный синий контейнер + светлый текст
+selection = { text = "#DDE1FF", background = "#2A4190" }
+
+vi_mode_cursor = { text = "CellBackground", cursor = "CellForeground" }
+
+# ---- 16‑цветная палитра ----
+# normal — более тёмные/спокойные, как в Catppuccin
+normal = { black   = "#45464F", red     = "#ffb4ab", green   = "#4459A9", yellow  = "#ffdad6", blue    = "#2A4190", magenta = "#EDB5E1", cyan    = "#424659", white   = "#C6C5D0" }
+
+bright = { black   = "#5D5E67", red     = "#ffdad6", green   = "#B7C4FF", yellow  = "#EDB5E1", blue    = "#4459A9", magenta = "#EDB5E1", cyan    = "#C2C5DD", white   = "#E2E1EC" }
+
+# Индексированные — полезные M3‑токены, но без спама почти‑белых
+indexed_colors = [ { index = 16, color = "#ffb4ab" }, { index = 17, color = "#EDB5E1" }, { index = 18, color = "#B7C4FF" }, { index = 19, color = "#4459A9" }, { index = 20, color = "#C2C5DD" }, { index = 21, color = "#424659" }, { index = 22, color = "#131316" }, { index = 23, color = "#39393C" }, { index = 24, color = "#101114" }, { index = 25, color = "#1B1B1F" }, { index = 26, color = "#1F1F23" }, { index = 27, color = "#2A2A2D" }, { index = 28, color = "#343438" }, { index = 29, color = "#90909A" }, { index = 30, color = "#45464F" }, { index = 31, color = "#E4E1E6" }, { index = 32, color = "#303034" }, { index = 33, color = "#000000" }, { index = 34, color = "#000000" }, ]
+
+[colors.search]
+matches       = { foreground = "#E4E1E6",   background = "#2A2A2D" }
+focused_match = { foreground = "#0D2878",   background = "#B7C4FF" }
+
+[colors.hints]
+start = { foreground = "#131316",            background = "#B7C4FF" }
+end   = { foreground = "#DDE1FF", background = "#2A4190" }
+
+[colors.line_indicator]
+foreground = "#90909A"
+background = "None"
+
+[colors.footer_bar]
+background = "#343438"
+foreground = "#E4E1E6"
+
+[selection]
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
+save_to_clipboard = true
+
+[terminal]
+shell = { program = "fish" }
+
+[hints]
+alphabet = "sadfjklewcmpghruivtynqoxz"
+enabled = [ { regex = "(ipfs:|ipns:|magnet:|mailto:|gemini:|gopher:|https:|http:|news:|file:|git:|ssh:|ftp:)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\\\^⟨⟩`]+", hyperlinks = true, post_processing = true, mouse = { enabled = true }, command = "xdg-open", binding = { key = "U", mods = "Control" } } ]
+
+[debug]
+render_timer = false
+log_level = "Warn"
+
+[keyboard]
+bindings = [
+  { key = "V",    mods = "Control|Shift", action = "Paste" },
+  { key = "C",    mods = "Control|Shift", action = "Copy" },
+  { key = "Key0", mods = "Control",       action = "ResetFontSize" },
+  { key = "Equals", mods = "Control",     action = "IncreaseFontSize" },
+  { key = "Minus",  mods = "Control",     action = "DecreaseFontSize" },
+]
+
+[mouse]
+bindings = [
+  { mouse = "Middle", action = "PasteSelection" }
+]
+
+[bell]
+animation = "EaseOutExpo"
+duration  = 120
+color     = "#EDB5E1"

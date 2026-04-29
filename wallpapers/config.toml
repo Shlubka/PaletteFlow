@@ -1,0 +1,19 @@
+start_template_var = "{{"
+end_template_var = "}}"
+
+[template.alacritty]
+template_path = "alacritty.toml.template"
+config_path = "alacritty.toml"
+# command_before = ["pkill", "-STOP", "alacritty"]
+# command_after = ["pkill", "-CONT", "alacritty"]
+
+# [template.kitty]
+# template_path = "~/.config/theme-engine/templates/kitty.conf"
+# config_path = "~/.config/kitty/kitty.conf"
+# command_before = []
+# command_after = ["kitty", "@", "set-colors", "--all"]
+#
+# [template.waybar]
+# template_path = "~/.config/theme-engine/templates/waybar.css"
+# config_path = "~/.config/waybar/style.css"
+# command_after = ["pkill", "-SIGUSR2", "waybar"]

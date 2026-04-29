@@ -1,0 +1,96 @@
+# ~/.config/alacritty/alacritty.toml.template
+[env]
+TERM = "alacritty"
+
+[window]
+title = "Alacritty"
+dynamic_title = true
+decorations = "Full"
+startup_mode = "Windowed"
+dimensions = { columns = 100, lines = 28 }
+
+[scrolling]
+history = 10000
+multiplier = 2
+
+[font]
+normal = { family = "CaskaydiaMono Nerd Font Mono", style = "Regular" }
+size = 11
+builtin_box_drawing = true
+
+[cursor]
+style = { shape = "Block", blinking = "On" }
+unfocused_hollow = true
+blink_interval = 750
+thickness = 0.15
+
+[colors]
+# Фон/текст — нейтральная палитра, ближе к Catppuccin base/text
+primary = { background = "{{primary}}", foreground = "{{neutral2 80}}" }
+
+# Курсор: «блок» розовым акцентом на фоне
+cursor = { text = "{{neutral2 10}}", cursor = "{{tertiary}}" }
+
+# Выделение — тёмный синий контейнер + светлый текст
+selection = { text = "{{onPrimaryContainer}}", background = "{{primaryContainer}}" }
+
+vi_mode_cursor = { text = "CellBackground", cursor = "CellForeground" }
+
+# ---- 16‑цветная палитра ----
+# normal — более тёмные/спокойные, как в Catppuccin
+normal = { black   = "{{neutral2 30}}", red     = "{{error}}", green   = "{{inversePrimary}}", yellow  = "{{onErrorContainer}}", blue    = "{{primaryContainer}}", magenta = "{{tertiary}}", cyan    = "{{secondaryContainer}}", white   = "{{neutral2 80}}" }
+
+bright = { black   = "{{neutral2 40}}", red     = "{{onErrorContainer}}", green   = "{{primary}}", yellow  = "{{tertiary}}", blue    = "{{inversePrimary}}", magenta = "{{tertiary}}", cyan    = "{{secondary}}", white   = "{{neutral2 90}}" }
+
+# Индексированные — полезные M3‑токены, но без спама почти‑белых
+indexed_colors = [ { index = 16, color = "{{error}}" }, { index = 17, color = "{{tertiary}}" }, { index = 18, color = "{{primary}}" }, { index = 19, color = "{{inversePrimary}}" }, { index = 20, color = "{{secondary}}" }, { index = 21, color = "{{secondaryContainer}}" }, { index = 22, color = "{{surfaceDim}}" }, { index = 23, color = "{{surfaceBright}}" }, { index = 24, color = "{{surfaceContainerLowest}}" }, { index = 25, color = "{{surfaceContainerLow}}" }, { index = 26, color = "{{surfaceContainer}}" }, { index = 27, color = "{{surfaceContainerHigh}}" }, { index = 28, color = "{{surfaceContainerHighest}}" }, { index = 29, color = "{{outline}}" }, { index = 30, color = "{{outlineVariant}}" }, { index = 31, color = "{{inverseSurface}}" }, { index = 32, color = "{{inverseOnSurface}}" }, { index = 33, color = "{{scrim}}" }, { index = 34, color = "{{shadow}}" }, ]
+
+[colors.search]
+matches       = { foreground = "{{onSurface}}",   background = "{{surfaceContainerHigh}}" }
+focused_match = { foreground = "{{onPrimary}}",   background = "{{primary}}" }
+
+[colors.hints]
+start = { foreground = "{{surface}}",            background = "{{primary}}" }
+end   = { foreground = "{{onPrimaryContainer}}", background = "{{primaryContainer}}" }
+
+[colors.line_indicator]
+foreground = "{{outline}}"
+background = "None"
+
+[colors.footer_bar]
+background = "{{surfaceContainerHighest}}"
+foreground = "{{onSurface}}"
+
+[selection]
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
+save_to_clipboard = true
+
+[terminal]
+shell = { program = "fish" }
+
+[hints]
+alphabet = "sadfjklewcmpghruivtynqoxz"
+enabled = [ { regex = "(ipfs:|ipns:|magnet:|mailto:|gemini:|gopher:|https:|http:|news:|file:|git:|ssh:|ftp:)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\\\^⟨⟩`]+", hyperlinks = true, post_processing = true, mouse = { enabled = true }, command = "xdg-open", binding = { key = "U", mods = "Control" } } ]
+
+[debug]
+render_timer = false
+log_level = "Warn"
+
+[keyboard]
+bindings = [
+  { key = "V",    mods = "Control|Shift", action = "Paste" },
+  { key = "C",    mods = "Control|Shift", action = "Copy" },
+  { key = "Key0", mods = "Control",       action = "ResetFontSize" },
+  { key = "Equals", mods = "Control",     action = "IncreaseFontSize" },
+  { key = "Minus",  mods = "Control",     action = "DecreaseFontSize" },
+]
+
+[mouse]
+bindings = [
+  { mouse = "Middle", action = "PasteSelection" }
+]
+
+[bell]
+animation = "EaseOutExpo"
+duration  = 120
+color     = "{{tertiary}}"
