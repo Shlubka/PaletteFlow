@@ -257,7 +257,7 @@ fn load_config(path: Option<&str>) -> Result<Config, Box<dyn Error>> {
     };
 
     // Read and parse config file
-    let config_content = fs::read_to_string(config_path)?;
+    let config_content = fs::read_to_string(config_path).expect("cannot load config");
     Ok(toml::from_str(&config_content)?)
 }
 

@@ -1,9 +1,8 @@
 // scheme/color.rs
 // use colored::Color;
+use super::palette::Palette;
 use material_color_utilities_rs::htc::Hct;
 use serde::Serialize;
-
-use super::palette::Palette;
 
 /// Represents a pair of colors: a base color and a text color
 #[derive(Serialize)]
